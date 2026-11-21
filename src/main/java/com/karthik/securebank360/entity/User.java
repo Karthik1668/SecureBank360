@@ -1,110 +1,92 @@
 package com.karthik.securebank360.entity;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.*;
+
 @Entity
-@Table(name="users")
-public class User {
+@Table(name = "users")
+@JsonIgnoreProperties({"password", "authorities", "username", "enabled",
+        "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
+public class User implements UserDetails {
 
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	@Id
-	private Long id;
-	@Column(nullable=false)
-	private String fullName;
-	@Column(nullable=false,unique=true)
-	private String phone;
-	@Column(nullable=false)
-	private String password;
-	@Column(nullable=false,unique=true)
-	private String email;
-	
-	@Enumerated(EnumType.STRING)
-	@Column(nullable=false)
-	private Role role;
-	
-	
-	@Column(nullable=false)
-	private boolean kycVerified=false;
-	
-	@Column(nullable=false,updatable=false)
-	private LocalDateTime createdAt =LocalDateTime.now();
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    private Long id;
 
-	public Long getId() {
-		return id;
-	}
+    @Column(nullable = false)
+    private String fullName;
 
-	public String getFullName() {
-		return fullName;
-	}
+    @Column(nullable = false, unique = true)
+    private String phone;
 
-	
-	
-	public String getEmail() {
-		return email;
-	}
+    @Column(nullable = false)
+    private String password;
 
-	public Role getRole() {
-		return role;
-	}
+    @Column(nullable = false, unique = true)
+    private String email;
 
-	public boolean isKycVerified() {
-		return kycVerified;
-	}
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
 
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
+    @Column(nullable = false)
+    private boolean kycVerified = false;
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-	public void setFullName(String fullName) {
-		this.fullName = fullName;
-	}
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-	
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
 
-	public String getPhone() {
-		return phone;
-	}
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
-	public String getPassword() {
-		return password;
-	}
+    @Override
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-	public void setPassword(String password) {
-		this.password = password;
-	}
+    public Role getRole() { return role; }
+    public void setRole(Role role) { this.role = role; }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    public boolean isKycVerified() { return kycVerified; }
+    public void setKycVerified(boolean kycVerified) { this.kycVerified = kycVerified; }
 
-	public void setRole(Role role) {
-		this.role = role;
-	}
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-	public void setKycVerified(boolean kycVerified) {
-		this.kycVerified = kycVerified;
-	}
+    //UserDetails methods
+    @Override
+    public String getUsername() { return email; }
 
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
-	}
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
 
-	public User orElseThrow(Object object) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-	
-	
-	
-	
+    @Override
+    public boolean isAccountNonExpired() { return true; }
 
+    @Override
+    public boolean isAccountNonLocked() { return true; }
+
+    @Override
+    public boolean isCredentialsNonExpired() { return true; }
+
+    @Override
+    public boolean isEnabled() { return true; }
 }
