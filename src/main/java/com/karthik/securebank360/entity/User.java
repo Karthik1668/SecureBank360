@@ -14,7 +14,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "users")
-@JsonIgnoreProperties({"password", "authorities", "username", "enabled",
+@JsonIgnoreProperties({"password", "upiPin", "authorities", "username", "enabled",
         "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
 public class User implements UserDetails {
 
@@ -30,6 +30,8 @@ public class User implements UserDetails {
 
     @Column(nullable = false)
     private String password;
+
+    private String upiPin;
 
     @Column(nullable = false, unique = true)
     private String email;
@@ -57,6 +59,9 @@ public class User implements UserDetails {
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 
+    public String getUpiPin() { return upiPin; }
+    public void setUpiPin(String upiPin) { this.upiPin = upiPin; }
+
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
@@ -69,7 +74,6 @@ public class User implements UserDetails {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    //UserDetails methods
     @Override
     public String getUsername() { return email; }
 

@@ -1,12 +1,13 @@
 package com.karthik.securebank360.service;
 
+import java.util.Random;
+import org.springframework.stereotype.Service;
+
 import com.karthik.securebank360.entity.Account;
 import com.karthik.securebank360.entity.AccountType;
 import com.karthik.securebank360.entity.User;
+import com.karthik.securebank360.exception.ResourceNotFoundException;
 import com.karthik.securebank360.repository.AccountRepository;
-import org.springframework.stereotype.Service;
-
-import java.util.Random;
 
 @Service
 public class AccountServiceImpl implements AccountService {
@@ -30,16 +31,14 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Account getAccountByUser(User user) {
-        return accountRepository.findAll().stream()
-                .filter(a -> a.getUser().getId().equals(user.getId()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No account found for this user"));
+        return accountRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("No account found for this user"));
     }
 
     @Override
     public Account getAccountByAccountNumber(String accountNumber) {
         return accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found: " + accountNumber));
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + accountNumber));
     }
 
     private String generateUniqueAccountNumber() {

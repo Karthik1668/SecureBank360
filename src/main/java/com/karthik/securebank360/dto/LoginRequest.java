@@ -1,7 +1,13 @@
 package com.karthik.securebank360.dto;
 
+import jakarta.validation.constraints.*;
+
 public class LoginRequest {
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email must be valid")
     private String email;
+
+    @NotBlank(message = "Password is required")
     private String password;
 
     public String getEmail() { return email; }

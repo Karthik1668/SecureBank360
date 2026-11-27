@@ -11,4 +11,6 @@ public interface AccountRepository extends JpaRepository<Account,Long> {
 	Optional<Account> findByAccountNumber(String AccountNumber);
 	
 	Optional<Account> findByUpiId(String upiId);
+	
+	Optional<Account> findByUserId(Long userId);
 }

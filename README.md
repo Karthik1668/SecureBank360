@@ -1,53 +1,35 @@
 # SecureBank360
 
-Full-stack banking management system built with Spring Boot, with JWT-secured REST APIs and atomic fund transfers. React.js frontend is in progress.
+Full-stack digital banking system built with Spring Boot and React, featuring JWT-secured REST APIs, 6-digit UPI PIN authorization, atomic fund transfers, and role-based admin controls.
 
 ## Tech Stack
-- **Backend:** Java 17, Spring Boot 4.1.1, Spring Security, Spring Data JPA, Maven
-- **Auth:** JWT (jjwt 0.12.6), BCrypt
+- **Backend:** Java 17, Spring Boot 4.1.1, Spring Security, Spring Data JPA, Jakarta Bean Validation, Maven
+- **Auth & Security:** Stateless JWT (`jjwt 0.12.6`), BCrypt password & UPI PIN hashing, Role-Based Access Control (`CUSTOMER`, `ADMIN`)
 - **Database:** MySQL
-- **Frontend:** React.js (in progress)
+- **Testing:** JUnit 5 & Mockito (9 automated unit tests)
+- **Frontend:** [SecureBank360-Frontend (React 19 + Vite + Material UI)](https://github.com/Karthik1668/SecureBank360-Frontend)
 
-## Features
-- JWT-based stateless authentication
-- BCrypt password hashing
-- Atomic fund transfers with `@Transactional` rollback
-- Failed transfers logged in a separate transaction (`REQUIRES_NEW`) so the audit record survives rollback
-- Auto-generated account numbers and UPI IDs on registration
-- Loan workflow: apply, approve, reject
-- 10 REST endpoints, tested with Postman
+## Key Features
+- **Stateless JWT Authentication & Ownership Checks:** 24-hour JWT tokens with strict owner/admin checks (`403 Forbidden` on unauthorized account/statement access).
+- **6-Digit UPI PIN Step-Up Auth:** BCrypt-hashed 6-digit UPI PIN required to authorize every fund transfer, plus self-service password & PIN updates.
+- **Atomic Fund Transfers (Account Number or UPI ID):** Transfers run inside `@Transactional` blocks with automatic rollback; supports both 10-digit account numbers and `@securebank360` UPI IDs.
+- **Surviving Audit Logs:** Failed transfers (e.g., insufficient balance) are logged in an independent transaction (`Propagation.REQUIRES_NEW`) so the audit record survives rollback.
+- **Loan Workflow & Admin Controls:** Customers can apply for up to 3 pending loans; admins can approve (automatically crediting the borrower's balance and logging `"Loan disbursement"`), reject, or deposit funds into customer accounts.
+- **Clean API Design:** Flat Request/Response DTOs (preventing entity/password leaks), `@Valid` input validation, and centralized JSON error responses via `GlobalExceptionHandler`.
 
 ## Architecture
-Entity -> Repository -> Service -> Controller -> DTO
+`Controller` -> `Service` -> `Repository` -> `Entity` (MySQL) with `DTO` + `GlobalExceptionHandler`
 
 ## Database
 4 tables: `users`, `accounts`, `transactions`, `loans`
 - `accounts.userId` -> `users` (one-to-one)
 - `loans.user_id` -> `users` (many-to-one)
 - `transactions.from_account_id`, `transactions.to_account_id` -> `accounts` (many-to-one)
-- Roles (`CUSTOMER`, `ADMIN`) are stored as an enum column in `users`
+- Roles (`CUSTOMER`, `ADMIN`) stored as an enum column in `users`; BCrypt-hashed `upi_pin` stored on `users`
 
 ## How to Run
 1. Create a MySQL database named `securebank360db`
 2. Set environment variables: `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`
-3. Run: `mvn spring-boot:run`
-4. API runs at http://localhost:8081
-
-## API Endpoints
-| Method | Path | Description | Auth |
-|---|---|---|---|
-| POST | /api/auth/register | Register user (auto-creates savings account) | Public |
-| POST | /api/auth/login | Login, returns JWT | Public |
-| GET | /api/accounts/{accountNumber} | Get account details | JWT |
-| POST | /api/transactions/transfer | Transfer funds (params: fromAccountNumber, toAccountNumber, amount, description) | JWT |
-| GET | /api/transactions/statement/{accountNumber} | Last 10 transactions | JWT |
-| POST | /api/loans/apply | Apply for a loan | JWT |
-| GET | /api/loans/pending | List pending loans | JWT |
-| PUT | /api/loans/approve/{loanId} | Approve a loan | JWT |
-| PUT | /api/loans/reject/{loanId} | Reject a loan | JWT |
-| GET | /api/loans/loansByUser | Loans for a user (param: email) | JWT |
-
-Send the token as `Authorization: Bearer <token>`.
-
-## Author
-Karthik Kumar Chittoor - [linkedin.com/in/ckk1668](https://linkedin.com/in/ckk1668) | [github.com/Karthik1668](https://github.com/Karthik1668)
+3. Run the application:
+   ```bash
+   mvn spring-boot:run
